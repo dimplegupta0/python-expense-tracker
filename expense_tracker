@@ -1,0 +1,181 @@
+import csv
+import os
+
+expenses = []   # List to store expense records
+
+# -------------------------------
+# Function: Add an Expense
+# -------------------------------
+def add_expense():
+    print("\n--- Add New Expense ---")
+    date = input("Enter date (YYYY-MM-DD): ")
+    category = input("Enter category (Food, Travel, Shopping, etc.): ")
+    
+    try:
+        amount = float(input("Enter amount: "))
+    except ValueError:
+        print("Invalid amount! Please enter numbers only.")
+        return
+    
+    description = input("Enter description: ")
+    
+    expense = {
+        "date": date,
+        "category": category,
+        "amount": amount,
+        "description": description
+    }
+    
+    expenses.append(expense)
+    print("Expense added successfully!")
+
+
+# -------------------------------
+# Function: View All Expenses
+# -------------------------------
+def view_expenses():
+    print("\n--- All Expenses ---")
+    if not expenses:
+        print("No expenses recorded.")
+        return
+    
+    for idx, exp in enumerate(expenses, 1):
+        print(f"{idx}. {exp['date']} | {exp['category']} | ₹{exp['amount']} | {exp['description']}")
+
+
+# -------------------------------
+# Function: Update an Expense
+# -------------------------------
+def update_expense():
+    view_expenses()
+    if not expenses:
+        return
+    
+    try:
+        index = int(input("\nEnter expense number to update: ")) - 1
+        if index < 0 or index >= len(expenses):
+            print("Invalid selection!")
+            return
+    except ValueError:
+        print("Enter a valid number!")
+        return
+    
+    print("\nEnter new details (leave blank to keep old value):")
+    new_date = input("New date: ")
+    new_category = input("New category: ")
+    try:
+        new_amount = input("New amount: ")
+        new_amount = float(new_amount) if new_amount else expenses[index]["amount"]
+    except ValueError:
+        print("Invalid amount!")
+        return
+    
+    new_desc = input("New description: ")
+    
+    if new_date:
+        expenses[index]["date"] = new_date
+    if new_category:
+        expenses[index]["category"] = new_category
+    expenses[index]["amount"] = new_amount
+    if new_desc:
+        expenses[index]["description"] = new_desc
+    
+    print("Expense updated successfully!")
+
+
+# -------------------------------
+# Function: Delete an Expense
+# -------------------------------
+def delete_expense():
+    view_expenses()
+    if not expenses:
+        return
+    
+    try:
+        index = int(input("\nEnter expense number to delete: ")) - 1
+        if index < 0 or index >= len(expenses):
+            print("Invalid selection!")
+            return
+    except ValueError:
+        print("Enter a valid number!")
+        return
+    
+    expenses.pop(index)
+    print("Expense deleted successfully!")
+
+
+# -------------------------------
+# Function: Save Expenses to CSV
+# -------------------------------
+def save_to_csv():
+    filename = "expenses.csv"
+    with open(filename, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Date", "Category", "Amount", "Description"])
+        
+        for exp in expenses:
+            writer.writerow([exp["date"], exp["category"], exp["amount"], exp["description"]])
+    
+    print(f"Expenses saved to {filename}!")
+
+
+# -------------------------------
+# Function: Load Expenses from CSV
+# -------------------------------
+def load_from_csv():
+    filename = "expenses.csv"
+    if not os.path.exists(filename):
+        print("No saved file found!")
+        return
+    
+    with open(filename, "r") as file:
+        reader = csv.DictReader(file)
+        expenses.clear()
+        for row in reader:
+            row["amount"] = float(row["Amount"])  # convert string to float
+            expenses.append({
+                "date": row["Date"],
+                "category": row["Category"],
+                "amount": row["amount"],
+                "description": row["Description"]
+            })
+    
+    print("Expenses loaded successfully!")
+
+
+# -------------------------------
+# Main Menu
+# -------------------------------
+def menu():
+    while True:
+        print("\n===== Expense Tracker =====")
+        print("1. Add Expense")
+        print("2. View Expenses")
+        print("3. Update Expense")
+        print("4. Delete Expense")
+        print("5. Save to CSV")
+        print("6. Load from CSV")
+        print("7. Exit")
+        
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            add_expense()
+        elif choice == "2":
+            view_expenses()
+        elif choice == "3":
+            update_expense()
+        elif choice == "4":
+            delete_expense()
+        elif choice == "5":
+            save_to_csv()
+        elif choice == "6":
+            load_from_csv()
+        elif choice == "7":
+            print("Thank you for using Expense Tracker!")
+            break
+        else:
+            print("Invalid choice! Please enter between 1–7.")
+
+# Run the app
+menu()
